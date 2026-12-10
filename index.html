@@ -15,7 +15,17 @@ nav{max-width:1100px;margin:auto;padding:15px 22px;display:flex;align-items:cent
 nav a{color:#ddd;text-decoration:none;margin-left:20px;font-size:14px}nav a:hover{color:var(--red)}
 .hero{min-height:78vh;display:grid;place-items:center;text-align:center;padding:80px 20px;position:relative;overflow:hidden}
 .hero:before{content:"";position:absolute;width:500px;height:500px;border-radius:50%;background:#ff20201c;filter:blur(85px);animation:drift 8s ease-in-out infinite alternate}
-.hero-inner{position:relative;max-width:850px}.eyebrow{color:var(--red);font-weight:700;letter-spacing:4px;text-transform:uppercase;font-size:12px}
+.hero-inner{position:relative;max-width:850px}
+.intro-screen{position:fixed;inset:0;z-index:1000;background:#070707;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;transition:opacity .65s ease,visibility .65s ease}
+.intro-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+.intro-mark{font-size:clamp(48px,12vw,82px);font-weight:900;color:var(--red);text-shadow:0 0 28px #ff303899;animation:markPop .75s cubic-bezier(.2,.8,.2,1) both}
+.intro-name{font-size:clamp(23px,6vw,38px);font-weight:900;letter-spacing:3px;opacity:0;animation:nameReveal .65s .35s ease forwards}
+.intro-name span{color:var(--red)}
+.intro-line{width:min(230px,65vw);height:3px;background:#292929;overflow:hidden;border-radius:9px}
+.intro-line i{display:block;width:40%;height:100%;background:var(--red);box-shadow:0 0 14px var(--red);animation:loadingBar 1.15s .2s ease-in-out forwards}
+.intro-caption{font-size:10px;letter-spacing:3px;color:#888;opacity:0;animation:nameReveal .5s .6s ease forwards}
+.hero-inner>*{animation:heroEnter .7s both}
+.hero-inner .eyebrow{animation-delay:.12s}.hero-inner h1{animation-delay:.25s}.hero-inner .lead{animation-delay:.4s}.hero-inner .btn{animation-delay:.55s}.eyebrow{color:var(--red);font-weight:700;letter-spacing:4px;text-transform:uppercase;font-size:12px}
 h1{font-size:clamp(42px,8vw,82px);line-height:1.02;margin:18px 0}h1 span{color:var(--red);text-shadow:0 0 28px #ff303855}
 .lead{color:#bbb;font-size:clamp(16px,2.5vw,20px);max-width:650px;margin:0 auto 30px}
 .btn{display:inline-block;background:var(--red);color:white;text-decoration:none;padding:13px 23px;border-radius:7px;font-weight:800;box-shadow:0 0 22px #ff303844;transition:.2s}.btn:hover{transform:translateY(-3px);box-shadow:0 0 30px #ff303888}
@@ -25,12 +35,22 @@ section{max-width:1100px;margin:auto;padding:65px 22px}.section-title{font-size:
 .update{border-left:3px solid var(--red);padding:4px 0 4px 18px;margin:18px 0}.update p{color:var(--muted);margin:4px 0}
 footer{text-align:center;border-top:1px solid #242424;padding:28px 15px;color:#888;font-size:13px}
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.reveal.visible{opacity:1;transform:none}
+@keyframes markPop{0%{opacity:0;transform:scale(.55) rotate(-12deg)}70%{opacity:1;transform:scale(1.12) rotate(3deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes nameReveal{to{opacity:1;transform:translateY(0)}}
+@keyframes loadingBar{from{transform:translateX(-110%)}to{transform:translateX(250%)}}
+@keyframes heroEnter{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
 @keyframes drift{from{transform:translate(-35px,-15px) scale(.9)}to{transform:translate(45px,25px) scale(1.12)}}
 @media(max-width:620px){nav{align-items:flex-start;flex-direction:column}nav a{margin:0 14px 0 0}nav .links{display:flex;flex-wrap:wrap;gap:8px}.stats{grid-template-columns:1fr 1fr}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.intro-screen{display:none}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<div class="intro-screen" id="introScreen" aria-label="Welcome to CODE-AT-CORE">
+  <div class="intro-mark">&lt;/&gt;</div>
+  <div class="intro-name">CODE<span>-AT-</span>CORE</div>
+  <div class="intro-line"><i></i></div>
+  <div class="intro-caption">INITIALIZING THE CODING ZONE</div>
+</div>
 <header><nav><div class="brand">CODE<span>-AT-</span>CORE</div><div class="links"><a href="#about">About</a><a href="#learn">Learn</a><a href="#stats">Stats</a><a href="#updates">Updates</a></div></nav></header>
 <main>
 <div class="hero"><div class="hero-inner">
@@ -58,6 +78,10 @@ footer{text-align:center;border-top:1px solid #242424;padding:28px 15px;color:#8
 <footer>© <span id="year"></span> CODE-AT-CORE · Learn. Build. Create.</footer>
 <script>
 document.getElementById('year').textContent=new Date().getFullYear();
+const intro=document.getElementById('introScreen');
+if(intro && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  window.setTimeout(()=>intro.classList.add('done'),1900);
+}else if(intro){intro.remove();}
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.12});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>
